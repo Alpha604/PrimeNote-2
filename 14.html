@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow - Gestionnaire de Devoirs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --info: #3b82f6;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+            --transition: all 0.3s ease;
+        }
+
+        .light-theme {
+            --primary-bg: #f8fafc;
+            --secondary-bg: #e2e8f0;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --info: #3b82f6;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .logo i {
+            margin-right: 0.75rem;
+            font-size: 1.75rem;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+        }
+
+        .nav-item i {
+            margin-right: 0.75rem;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-border);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Filters */
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: var(--secondary-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            min-width: 150px;
+        }
+
+        /* Homework Cards */
+        .homeworks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .homework-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .homework-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .homework-card.priority-high {
+            border-left: 4px solid var(--danger);
+        }
+
+        .homework-card.priority-medium {
+            border-left: 4px solid var(--warning);
+        }
+
+        .homework-card.priority-low {
+            border-left: 4px solid var(--success);
+        }
+
+        .homework-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .homework-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .homework-subject {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            background: var(--secondary-bg);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            display: inline-block;
+        }
+
+        .homework-due-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .homework-due-date.overdue {
+            color: var(--danger);
+        }
+
+        .homework-due-date.due-soon {
+            color: var(--warning);
+        }
+
+        .homework-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .homework-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .homework-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+        }
+
+        .action-btn:hover {
+            background: var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-todo {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .status-done {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--primary-bg);
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            transform: translateY(20px);
+            transition: var(--transition);
+            border: 1px solid var(--glass-border);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: var(--secondary-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+                padding: 1rem 0.5rem;
+            }
+            
+            .logo span, .nav-title, .nav-item span {
+                display: none;
+            }
+            
+            .nav-item {
+                justify-content: center;
+                padding: 0.75rem;
+            }
+            
+            .nav-item i {
+                margin-right: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+            
+            .nav-section {
+                margin-bottom: 0;
+                margin-right: 1.5rem;
+            }
+            
+            .nav-title {
+                display: none;
+            }
+            
+            .nav-item {
+                flex-direction: column;
+                padding: 0.5rem;
+                margin-right: 0.5rem;
+                min-width: 60px;
+            }
+            
+            .nav-item span {
+                display: block;
+                font-size: 0.75rem;
+                margin-top: 0.25rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 2rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--secondary-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--glass-border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .notification.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .notification.warning .notification-icon {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        /* Focus Mode */
+        .focus-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .focus-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .focus-card {
+            background: var(--primary-bg);
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        .focus-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .focus-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .focus-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .focus-close:hover {
+            background: var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 2rem 0;
+            color: var(--accent);
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Calendar */
+        .calendar-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 2rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-day {
+            padding: 0.75rem;
+            text-align: center;
+            border-radius: 0.5rem;
+            background: var(--secondary-bg);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calendar-day:hover {
+            background: var(--accent);
+        }
+
+        .calendar-day.has-homework {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Statistics */
+        .stats-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Chat */
+        .chat-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: var(--secondary-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        /* Export buttons */
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>StudyFlow</span>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Navigation</div>
+                <div class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Tableau de bord</span>
+                </div>
+                <div class="nav-item" data-view="homeworks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Liste des devoirs</span>
+                </div>
+                <div class="nav-item" data-view="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendrier</span>
+                </div>
+                <div class="nav-item" data-view="statistics">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Statistiques</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Outils</div>
+                <div class="nav-item" id="addHomeworkBtn">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Nouveau devoir</span>
+                </div>
+                <div class="nav-item" id="filterToggle">
+                    <i class="fas fa-filter"></i>
+                    <span>Filtres</span>
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Collaboration</div>
+                <div class="nav-item" data-view="teams">
+                    <i class="fas fa-users"></i>
+                    <span>Équipes</span>
+                </div>
+                <div class="nav-item" id="shareHomeworkBtn">
+                    <i class="fas fa-share-alt"></i>
+                    <span>Partager</span>
+                </div>
+                <div class="nav-item" data-view="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div class="view" id="dashboard-view">
+                <div class="header">
+                    <h1 class="page-title">Tableau de bord</h1>
+                    <div class="user-actions">
+                        <div class="search-container">
+                            <input type="text" class="search-bar" id="searchBar" placeholder="Rechercher un devoir...">
+                        </div>
+                        <button class="btn btn-secondary" id="syncBtn">
+                            <i class="fas fa-sync-alt"></i>
+                            Synchroniser
+                        </button>
+                        <button class="btn btn-primary" id="addHomeworkBtnMain">
+                            <i class="fas fa-plus"></i>
+                            Nouveau devoir
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span>Progression générale</span>
+                        <span id="progressPercentage">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="stats-container" id="statsContainer">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+                
+                <!-- Filters -->
+                <div class="filters-container" id="filtersContainer">
+                    <div class="filter-group">
+                        <div class="filter-label">Matière</div>
+                        <select class="filter-select" id="subjectFilter">
+                            <option value="">Toutes les matières</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <div class="filter-label">Priorité</div>
+                        <select class="filter-select" id="priorityFilter">
+                            <option value="">Toutes les priorités</option>
+                            <option value="high">Élevée</option>
+                            <option value="medium">Moyenne</option>
+                            <option value="low">Basse</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <div class="filter-label">Statut</div>
+                        <select class="filter-select" id="statusFilter">
+                            <option value="">Tous les statuts</option>
+                            <option value="todo">À faire</option>
+                            <option value="done">Terminé</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <div class="filter-label">Date</div>
+                        <select class="filter-select" id="dateFilter">
+                            <option value="">Toutes les dates</option>
+                            <option value="today">Aujourd'hui</option>
+                            <option value="week">Cette semaine</option>
+                            <option value="month">Ce mois</option>
+                            <option value="overdue">En retard</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Homework Cards -->
+                <div class="homeworks-container" id="homeworksContainer">
+                    <!-- Homework cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div class="view" id="calendar-view" style="display: none;">
+                <div class="header">
+                    <h1 class="page-title">Calendrier</h1>
+                    <div class="user-actions">
+                        <button class="btn btn-secondary" id="prevMonthBtn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="currentMonthYear">Mois Année</span>
+                        <button class="btn btn-secondary" id="nextMonthBtn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="btn btn-primary" id="addHomeworkCalendarBtn">
+                            <i class="fas fa-plus"></i>
+                            Nouveau devoir
+                        </button>
+                    </div>
+                </div>
+                <div class="calendar-container">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics View -->
+            <div class="view" id="statistics-view" style="display: none;">
+                <div class="header">
+                    <h1 class="page-title">Statistiques</h1>
+                    <div class="export-buttons">
+                        <button class="btn btn-secondary" id="exportJSONBtn">
+                            <i class="fas fa-file-export"></i>
+                            Exporter JSON
+                        </button>
+                        <button class="btn btn-secondary" id="exportCSVBtn">
+                            <i class="fas fa-file-csv"></i>
+                            Exporter CSV
+                        </button>
+                        <button class="btn btn-secondary" id="exportPDFBtn">
+                            <i class="fas fa-file-pdf"></i>
+                            Exporter PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="stats-charts">
+                    <div class="chart-container">
+                        <div class="chart-title">Répartition par matière</div>
+                        <canvas id="subjectChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">Répartition par priorité</div>
+                        <canvas id="priorityChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">Progression hebdomadaire</div>
+                        <canvas id="progressChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat View -->
+            <div class="view" id="chat-view" style="display: none;">
+                <div class="header">
+                    <h1 class="page-title">Chat collaboratif</h1>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Chat messages will be populated by JavaScript -->
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Tapez votre message...">
+                        <button class="btn btn-primary" id="sendMessageBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="settings-view" style="display: none;">
+                <div class="header">
+                    <h1 class="page-title">Paramètres</h1>
+                </div>
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <div class="form-label">Sauvegarde automatique</div>
+                        <select class="form-select" id="autoSaveInterval">
+                            <option value="1">Toutes les minutes</option>
+                            <option value="5" selected>Toutes les 5 minutes</option>
+                            <option value="10">Toutes les 10 minutes</option>
+                            <option value="30">Toutes les 30 minutes</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <div class="form-label">Notifications</div>
+                        <select class="form-select" id="notificationsSetting">
+                            <option value="enabled">Activées</option>
+                            <option value="disabled">Désactivées</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <div class="form-label">Mode sombre/clair</div>
+                        <select class="form-select" id="themeSetting">
+                            <option value="dark">Sombre</option>
+                            <option value="light">Clair</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filters-container">
+                    <button class="btn btn-primary" id="saveSettingsBtn">
+                        <i class="fas fa-save"></i>
+                        Sauvegarder les paramètres
+                    </button>
+                    <button class="btn btn-secondary" id="resetDataBtn">
+                        <i class="fas fa-trash"></i>
+                        Réinitialiser les données
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add Homework Modal -->
+    <div class="modal-overlay" id="addHomeworkModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalHomeworkTitle">Nouveau devoir</h2>
+                <button class="modal-close" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Titre du devoir</label>
+                    <input type="text" class="form-input" id="homeworkTitle" placeholder="Ex: Dissertation sur la Révolution française">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Matière</label>
+                        <select class="form-select" id="homeworkSubject">
+                            <option value="">Sélectionner une matière</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priorité</label>
+                        <select class="form-select" id="homeworkPriority">
+                            <option value="high">Élevée</option>
+                            <option value="medium" selected>Moyenne</option>
+                            <option value="low">Basse</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="homeworkDescription" placeholder="Décrivez les détails du devoir..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Date d'échéance</label>
+                        <input type="date" class="form-input" id="homeworkDueDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Temps estimé (heures)</label>
+                        <input type="number" class="form-input" id="homeworkEstimatedTime" min="0" step="0.5" placeholder="Ex: 2.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pièces jointes</label>
+                    <input type="file" class="form-input" id="homeworkAttachment" multiple>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelHomeworkBtn">Annuler</button>
+                <button class="btn btn-primary" id="saveHomeworkBtn">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Focus Mode -->
+    <div class="focus-overlay" id="focusOverlay">
+        <div class="focus-card">
+            <div class="focus-header">
+                <h2 class="focus-title">Mode Focus</h2>
+                <button class="focus-close" id="closeFocusBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="focus-content">
+                <h3 id="focusHomeworkTitle">Titre du devoir</h3>
+                <p id="focusHomeworkDescription">Description du devoir</p>
+                
+                <div class="timer" id="timer">25:00</div>
+                
+                <div class="timer-controls">
+                    <button class="btn btn-primary" id="startTimerBtn">
+                        <i class="fas fa-play"></i>
+                        Démarrer
+                    </button>
+                    <button class="btn btn-secondary" id="pauseTimerBtn">
+                        <i class="fas fa-pause"></i>
+                        Pause
+                    </button>
+                    <button class="btn btn-secondary" id="resetTimerBtn">
+                        <i class="fas fa-redo"></i>
+                        Réinitialiser
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-top: 2rem;">
+                    <label class="form-label">Assistant IA</label>
+                    <textarea class="form-textarea" id="aiAssistant" placeholder="Posez une question sur votre devoir..."></textarea>
+                    <button class="btn btn-secondary" id="askAIBtn" style="margin-top: 0.5rem;">
+                        <i class="fas fa-robot"></i>
+                        Demander de l'aide
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="notification-content" id="notificationContent">
+            Notification
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const state = {
+            homeworks: [],
+            currentHomeworkId: null,
+            editingHomeworkId: null,
+            currentView: 'dashboard',
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear(),
+            timerRunning: false,
+            timerSeconds: 25 * 60,
+            timerInterval: null,
+            autoSaveInterval: null,
+            subjects: ['Mathématiques', 'Français', 'Histoire-Géographie', 'Sciences', 'Langues', 'Physique', 'Chimie', 'Philosophie'],
+            chatMessages: []
+        };
+
+        // DOM Elements
+        const elements = {
+            // Views
+            dashboardView: document.getElementById('dashboard-view'),
+            calendarView: document.getElementById('calendar-view'),
+            statisticsView: document.getElementById('statistics-view'),
+            chatView: document.getElementById('chat-view'),
+            settingsView: document.getElementById('settings-view'),
+
+            // Navigation
+            navItems: document.querySelectorAll('.nav-item[data-view]'),
+            addHomeworkBtn: document.getElementById('addHomeworkBtn'),
+            addHomeworkBtnMain: document.getElementById('addHomeworkBtnMain'),
+            addHomeworkCalendarBtn: document.getElementById('addHomeworkCalendarBtn'),
+
+            // Modals
+            addHomeworkModal: document.getElementById('addHomeworkModal'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            cancelHomeworkBtn: document.getElementById('cancelHomeworkBtn'),
+            saveHomeworkBtn: document.getElementById('saveHomeworkBtn'),
+
+            // Homework Form
+            homeworkTitle: document.getElementById('homeworkTitle'),
+            homeworkSubject: document.getElementById('homeworkSubject'),
+            homeworkPriority: document.getElementById('homeworkPriority'),
+            homeworkDescription: document.getElementById('homeworkDescription'),
+            homeworkDueDate: document.getElementById('homeworkDueDate'),
+            homeworkEstimatedTime: document.getElementById('homeworkEstimatedTime'),
+            homeworkAttachment: document.getElementById('homeworkAttachment'),
+
+            // Focus Mode
+            focusOverlay: document.getElementById('focusOverlay'),
+            closeFocusBtn: document.getElementById('closeFocusBtn'),
+            focusHomeworkTitle: document.getElementById('focusHomeworkTitle'),
+            focusHomeworkDescription: document.getElementById('focusHomeworkDescription'),
+            startTimerBtn: document.getElementById('startTimerBtn'),
+            pauseTimerBtn: document.getElementById('pauseTimerBtn'),
+            resetTimerBtn: document.getElementById('resetTimerBtn'),
+            timer: document.getElementById('timer'),
+
+            // Theme
+            themeToggle: document.getElementById('themeToggle'),
+
+            // Notification
+            notification: document.getElementById('notification'),
+            notificationContent: document.getElementById('notificationContent'),
+
+            // Filters
+            subjectFilter: document.getElementById('subjectFilter'),
+            priorityFilter: document.getElementById('priorityFilter'),
+            statusFilter: document.getElementById('statusFilter'),
+            dateFilter: document.getElementById('dateFilter'),
+
+            // Containers
+            homeworksContainer: document.getElementById('homeworksContainer'),
+            statsContainer: document.getElementById('statsContainer'),
+
+            // Search
+            searchBar: document.getElementById('searchBar'),
+
+            // Calendar
+            calendarGrid: document.getElementById('calendarGrid'),
+            currentMonthYear: document.getElementById('currentMonthYear'),
+            prevMonthBtn: document.getElementById('prevMonthBtn'),
+            nextMonthBtn: document.getElementById('nextMonthBtn'),
+
+            // Statistics
+            exportJSONBtn: document.getElementById('exportJSONBtn'),
+            exportCSVBtn: document.getElementById('exportCSVBtn'),
+            exportPDFBtn: document.getElementById('exportPDFBtn'),
+
+            // Chat
+            chatMessages: document.getElementById('chatMessages'),
+            chatInput: document.getElementById('chatInput'),
+            sendMessageBtn: document.getElementById('sendMessageBtn'),
+
+            // Settings
+            autoSaveInterval: document.getElementById('autoSaveInterval'),
+            notificationsSetting: document.getElementById('notificationsSetting'),
+            themeSetting: document.getElementById('themeSetting'),
+            saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+            resetDataBtn: document.getElementById('resetDataBtn'),
+
+            // AI Assistant
+            aiAssistant: document.getElementById('aiAssistant'),
+            askAIBtn: document.getElementById('askAIBtn')
+        };
+
+        // Initialize the application
+        function init() {
+            loadData();
+            setupEventListeners();
+            renderHomeworks();
+            updateStats();
+            populateSubjectFilters();
+            setupAutoSave();
+            showNotification('Bienvenue sur StudyFlow!', 'success');
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedHomeworks = localStorage.getItem('studyflow-homeworks');
+            const savedSettings = localStorage.getItem('studyflow-settings');
+            const savedChat = localStorage.getItem('studyflow-chat');
+
+            if (savedHomeworks) {
+                state.homeworks = JSON.parse(savedHomeworks);
+            } else {
+                // Sample data
+                state.homeworks = [
+                    {
+                        id: 1,
+                        title: 'Dissertation sur la Révolution française',
+                        subject: 'Histoire-Géographie',
+                        priority: 'high',
+                        description: 'Rédiger une dissertation de 5 pages sur les causes de la Révolution française, en citant au moins 3 sources différentes.',
+                        dueDate: '2023-10-15',
+                        estimatedTime: 4,
+                        status: 'todo',
+                        createdAt: new Date('2023-10-10').toISOString(),
+                        attachments: []
+                    },
+                    {
+                        id: 2,
+                        title: 'Exercices de trigonométrie',
+                        subject: 'Mathématiques',
+                        priority: 'medium',
+                        description: 'Résoudre les 15 exercices de trigonométrie du chapitre 4, en montrant toutes les étapes de calcul.',
+                        dueDate: '2023-10-20',
+                        estimatedTime: 2,
+                        status: 'todo',
+                        createdAt: new Date('2023-10-12').toISOString(),
+                        attachments: []
+                    },
+                    {
+                        id: 3,
+                        title: 'Lecture de "L\'Étranger"',
+                        subject: 'Français',
+                        priority: 'low',
+                        description: 'Lire les chapitres 1 à 3 de "L\'Étranger" d\'Albert Camus et préparer une analyse des personnages principaux.',
+                        dueDate: '2023-10-25',
+                        estimatedTime: 3,
+                        status: 'done',
+                        createdAt: new Date('2023-10-05').toISOString(),
+                        attachments: []
+                    }
+                ];
+            }
+
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                elements.autoSaveInterval.value = settings.autoSaveInterval || '5';
+                elements.notificationsSetting.value = settings.notifications || 'enabled';
+                elements.themeSetting.value = settings.theme || 'dark';
+                
+                if (settings.theme === 'light') {
+                    document.body.classList.add('light-theme');
+                    elements.themeToggle.querySelector('i').classList.remove('fa-moon');
+                    elements.themeToggle.querySelector('i').classList.add('fa-sun');
+                }
+            }
+
+            if (savedChat) {
+                state.chatMessages = JSON.parse(savedChat);
+            } else {
+                state.chatMessages = [
+                    { user: 'System', message: 'Bienvenue dans le chat collaboratif!', time: new Date().toISOString() }
+                ];
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('studyflow-homeworks', JSON.stringify(state.homeworks));
+            localStorage.setItem('studyflow-chat', JSON.stringify(state.chatMessages));
+        }
+
+        // Save settings
+        function saveSettings() {
+            const settings = {
+                autoSaveInterval: elements.autoSaveInterval.value,
+                notifications: elements.notificationsSetting.value,
+                theme: elements.themeSetting.value
+            };
+            localStorage.setItem('studyflow-settings', JSON.stringify(settings));
+            showNotification('Paramètres sauvegardés!', 'success');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            elements.navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const view = item.getAttribute('data-view');
+                    switchView(view);
+                });
+            });
+
+            // Homework buttons
+            elements.addHomeworkBtn.addEventListener('click', openHomeworkModal);
+            elements.addHomeworkBtnMain.addEventListener('click', openHomeworkModal);
+            elements.addHomeworkCalendarBtn.addEventListener('click', openHomeworkModal);
+
+            // Modal
+            elements.closeModalBtn.addEventListener('click', closeHomeworkModal);
+            elements.cancelHomeworkBtn.addEventListener('click', closeHomeworkModal);
+            elements.saveHomeworkBtn.addEventListener('click', saveHomework);
+
+            // Focus mode
+            elements.closeFocusBtn.addEventListener('click', closeFocusMode);
+            elements.startTimerBtn.addEventListener('click', startTimer);
+            elements.pauseTimerBtn.addEventListener('click', pauseTimer);
+            elements.resetTimerBtn.addEventListener('click', resetTimer);
+
+            // Theme toggle
+            elements.themeToggle.addEventListener('click', toggleTheme);
+
+            // Filters
+            elements.subjectFilter.addEventListener('change', renderHomeworks);
+            elements.priorityFilter.addEventListener('change', renderHomeworks);
+            elements.statusFilter.addEventListener('change', renderHomeworks);
+            elements.dateFilter.addEventListener('change', renderHomeworks);
+
+            // Search
+            elements.searchBar.addEventListener('input', renderHomeworks);
+
+            // Calendar
+            elements.prevMonthBtn.addEventListener('click', prevMonth);
+            elements.nextMonthBtn.addEventListener('click', nextMonth);
+
+            // Export
+            elements.exportJSONBtn.addEventListener('click', exportJSON);
+            elements.exportCSVBtn.addEventListener('click', exportCSV);
+            elements.exportPDFBtn.addEventListener('click', exportPDF);
+
+            // Chat
+            elements.sendMessageBtn.addEventListener('click', sendMessage);
+            elements.chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            // Settings
+            elements.saveSettingsBtn.addEventListener('click', saveSettings);
+            elements.resetDataBtn.addEventListener('click', resetData);
+
+            // AI Assistant
+            elements.askAIBtn.addEventListener('click', askAI);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'n') {
+                    e.preventDefault();
+                    openHomeworkModal();
+                }
+                
+                if (e.key === 'Escape') {
+                    closeHomeworkModal();
+                    closeFocusMode();
+                }
+            });
+        }
+
+        // Switch between views
+        function switchView(view) {
+            // Hide all views
+            elements.dashboardView.style.display = 'none';
+            elements.calendarView.style.display = 'none';
+            elements.statisticsView.style.display = 'none';
+            elements.chatView.style.display = 'none';
+            elements.settingsView.style.display = 'none';
+
+            // Show selected view
+            document.getElementById(`${view}-view`).style.display = 'block';
+
+            // Update active nav item
+            elements.navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-view') === view) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Update state
+            state.currentView = view;
+
+            // Render view-specific content
+            switch (view) {
+                case 'calendar':
+                    renderCalendar();
+                    break;
+                case 'statistics':
+                    renderStatistics();
+                    break;
+                case 'chat':
+                    renderChat();
+                    break;
+            }
+        }
+
+        // Open homework modal
+        function openHomeworkModal() {
+            elements.addHomeworkModal.classList.add('active');
+            elements.modalHomeworkTitle.textContent = 'Nouveau devoir';
+            clearHomeworkForm();
+            state.editingHomeworkId = null;
+        }
+
+        // Close homework modal
+        function closeHomeworkModal() {
+            elements.addHomeworkModal.classList.remove('active');
+        }
+
+        // Clear homework form
+        function clearHomeworkForm() {
+            elements.homeworkTitle.value = '';
+            elements.homeworkSubject.value = '';
+            elements.homeworkPriority.value = 'medium';
+            elements.homeworkDescription.value = '';
+            elements.homeworkDueDate.value = '';
+            elements.homeworkEstimatedTime.value = '';
+            elements.homeworkAttachment.value = '';
+        }
+
+        // Save homework
+        function saveHomework() {
+            const title = elements.homeworkTitle.value.trim();
+            const subject = elements.homeworkSubject.value;
+            const priority = elements.homeworkPriority.value;
+            const description = elements.homeworkDescription.value.trim();
+            const dueDate = elements.homeworkDueDate.value;
+            const estimatedTime = parseFloat(elements.homeworkEstimatedTime.value);
+
+            if (!title || !subject || !dueDate) {
+                showNotification('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+
+            const homework = {
+                id: state.editingHomeworkId || Date.now(),
+                title,
+                subject,
+                priority,
+                description,
+                dueDate,
+                estimatedTime: estimatedTime || 0,
+                status: 'todo',
+                createdAt: state.editingHomeworkId ? 
+                    state.homeworks.find(h => h.id === state.editingHomeworkId).createdAt : 
+                    new Date().toISOString(),
+                attachments: [] // In a real app, you would handle file uploads
+            };
+
+            if (state.editingHomeworkId) {
+                // Update existing homework
+                const index = state.homeworks.findIndex(h => h.id === state.editingHomeworkId);
+                state.homeworks[index] = homework;
+                showNotification('Devoir modifié avec succès!', 'success');
+            } else {
+                // Add new homework
+                state.homeworks.push(homework);
+                showNotification('Devoir ajouté avec succès!', 'success');
+            }
+
+            closeHomeworkModal();
+            renderHomeworks();
+            updateStats();
+            saveData();
+        }
+
+        // Edit homework
+        function editHomework(id) {
+            const homework = state.homeworks.find(h => h.id === id);
+            if (!homework) return;
+
+            elements.homeworkTitle.value = homework.title;
+            elements.homeworkSubject.value = homework.subject;
+            elements.homeworkPriority.value = homework.priority;
+            elements.homeworkDescription.value = homework.description;
+            elements.homeworkDueDate.value = homework.dueDate;
+            elements.homeworkEstimatedTime.value = homework.estimatedTime;
+
+            elements.modalHomeworkTitle.textContent = 'Modifier le devoir';
+            elements.addHomeworkModal.classList.add('active');
+            state.editingHomeworkId = id;
+        }
+
+        // Delete homework
+        function deleteHomework(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce devoir?')) {
+                state.homeworks = state.homeworks.filter(h => h.id !== id);
+                renderHomeworks();
+                updateStats();
+                saveData();
+                showNotification('Devoir supprimé', 'error');
+            }
+        }
+
+        // Toggle homework status
+        function toggleHomeworkStatus(id) {
+            const homework = state.homeworks.find(h => h.id === id);
+            if (homework) {
+                homework.status = homework.status === 'done' ? 'todo' : 'done';
+                renderHomeworks();
+                updateStats();
+                saveData();
+                showNotification(`Devoir marqué comme ${homework.status === 'done' ? 'terminé' : 'à faire'}`, 'success');
+            }
+        }
+
+        // Open focus mode
+        function openFocusMode(id) {
+            const homework = state.homeworks.find(h => h.id === id);
+            if (!homework) return;
+
+            elements.focusHomeworkTitle.textContent = homework.title;
+            elements.focusHomeworkDescription.textContent = homework.description;
+            elements.focusOverlay.classList.add('active');
+            state.currentHomeworkId = id;
+            resetTimer();
+        }
+
+        // Close focus mode
+        function closeFocusMode() {
+            elements.focusOverlay.classList.remove('active');
+            pauseTimer();
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (!state.timerRunning) {
+                state.timerRunning = true;
+                state.timerInterval = setInterval(() => {
+                    if (state.timerSeconds > 0) {
+                        state.timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(state.timerInterval);
+                        state.timerRunning = false;
+                        showNotification('Temps écoulé! Prenez une pause.', 'success');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            if (state.timerRunning) {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            state.timerSeconds = 25 * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(state.timerSeconds / 60);
+            const seconds = state.timerSeconds % 60;
+            elements.timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const icon = elements.themeToggle.querySelector('i');
+            if (document.body.classList.contains('light-theme')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                elements.themeSetting.value = 'light';
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                elements.themeSetting.value = 'dark';
+            }
+            saveSettings();
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            elements.notificationContent.textContent = message;
+            elements.notification.className = `notification ${type}`;
+            elements.notification.classList.add('active');
+            
+            setTimeout(() => {
+                elements.notification.classList.remove('active');
+            }, 3000);
+        }
+
+        // Render homeworks
+        function renderHomeworks() {
+            const container = elements.homeworksContainer;
+            container.innerHTML = '';
+
+            // Apply filters
+            let filteredHomeworks = [...state.homeworks];
+
+            // Subject filter
+            const subjectFilter = elements.subjectFilter.value;
+            if (subjectFilter) {
+                filteredHomeworks = filteredHomeworks.filter(h => h.subject === subjectFilter);
+            }
+
+            // Priority filter
+            const priorityFilter = elements.priorityFilter.value;
+            if (priorityFilter) {
+                filteredHomeworks = filteredHomeworks.filter(h => h.priority === priorityFilter);
+            }
+
+            // Status filter
+            const statusFilter = elements.statusFilter.value;
+            if (statusFilter) {
+                filteredHomeworks = filteredHomeworks.filter(h => h.status === statusFilter);
+            }
+
+            // Date filter
+            const dateFilter = elements.dateFilter.value;
+            if (dateFilter) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                filteredHomeworks = filteredHomeworks.filter(h => {
+                    const dueDate = new Date(h.dueDate);
+                    dueDate.setHours(0, 0, 0, 0);
+
+                    switch (dateFilter) {
+                        case 'today':
+                            return dueDate.getTime() === today.getTime();
+                        case 'week':
+                            const weekStart = new Date(today);
+                            weekStart.setDate(today.getDate() - today.getDay());
+                            const weekEnd = new Date(weekStart);
+                            weekEnd.setDate(weekStart.getDate() + 6);
+                            return dueDate >= weekStart && dueDate <= weekEnd;
+                        case 'month':
+                            return dueDate.getMonth() === today.getMonth() && 
+                                   dueDate.getFullYear() === today.getFullYear();
+                        case 'overdue':
+                            return dueDate < today && h.status !== 'done';
+                        default:
+                            return true;
+                    }
+                });
+            }
+
+            // Search filter
+            const searchTerm = elements.searchBar.value.toLowerCase();
+            if (searchTerm) {
+                filteredHomeworks = filteredHomeworks.filter(h => 
+                    h.title.toLowerCase().includes(searchTerm) ||
+                    h.subject.toLowerCase().includes(searchTerm) ||
+                    h.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Sort by due date
+            filteredHomeworks.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+            if (filteredHomeworks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <h3>Aucun devoir trouvé</h3>
+                        <p>Essayez de modifier vos filtres ou ajoutez un nouveau devoir</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render homework cards
+            filteredHomeworks.forEach(homework => {
+                const dueDate = new Date(homework.dueDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                dueDate.setHours(0, 0, 0, 0);
+
+                let dueDateClass = '';
+                let dueDateText = `Échéance: ${formatDate(homework.dueDate)}`;
+
+                if (dueDate < today && homework.status !== 'done') {
+                    dueDateClass = 'overdue';
+                    dueDateText = `En retard: ${formatDate(homework.dueDate)}`;
+                } else if ((dueDate - today) / (1000 * 60 * 60 * 24) <= 2 && homework.status !== 'done') {
+                    dueDateClass = 'due-soon';
+                }
+
+                const card = document.createElement('div');
+                card.className = `homework-card priority-${homework.priority}`;
+                card.innerHTML = `
+                    <div class="homework-header">
+                        <div>
+                            <h3 class="homework-title">${homework.title}</h3>
+                            <span class="homework-subject">${homework.subject}</span>
+                        </div>
+                        <div class="homework-actions">
+                            <button class="action-btn edit-btn" data-id="${homework.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" data-id="${homework.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="homework-due-date ${dueDateClass}">
+                        <i class="fas fa-clock"></i>
+                        <span>${dueDateText}</span>
+                    </div>
+                    <p class="homework-description">${homework.description}</p>
+                    <div class="homework-footer">
+                        <span class="status-badge status-${homework.status}">
+                            ${homework.status === 'done' ? 'Terminé' : 'À faire'}
+                        </span>
+                        <div>
+                            <button class="action-btn status-btn" data-id="${homework.id}">
+                                <i class="fas ${homework.status === 'done' ? 'fa-undo' : 'fa-check'}"></i>
+                                ${homework.status === 'done' ? 'Rouvrir' : 'Terminer'}
+                            </button>
+                            <button class="action-btn focus-btn" data-id="${homework.id}">
+                                <i class="fas fa-crosshairs"></i>
+                                Mode focus
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Add event listeners to dynamically created buttons
+            container.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    editHomework(id);
+                });
+            });
+
+            container.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    deleteHomework(id);
+                });
+            });
+
+            container.querySelectorAll('.status-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    toggleHomeworkStatus(id);
+                });
+            });
+
+            container.querySelectorAll('.focus-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    openFocusMode(id);
+                });
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalHomeworks = state.homeworks.length;
+            const doneHomeworks = state.homeworks.filter(h => h.status === 'done').length;
+            const todoHomeworks = totalHomeworks - doneHomeworks;
+            const overdueHomeworks = state.homeworks.filter(h => {
+                const dueDate = new Date(h.dueDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                dueDate.setHours(0, 0, 0, 0);
+                return dueDate < today && h.status !== 'done';
+            }).length;
+
+            const totalEstimatedTime = state.homeworks.reduce((total, h) => total + (h.estimatedTime || 0), 0);
+
+            // Update progress bar
+            const progressPercentage = totalHomeworks > 0 ? Math.round((doneHomeworks / totalHomeworks) * 100) : 0;
+            elements.progressPercentage.textContent = `${progressPercentage}%`;
+            elements.progressFill.style.width = `${progressPercentage}%`;
+
+            // Update stats cards
+            elements.statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-title">Devoirs à faire</div>
+                    <div class="stat-value">${todoHomeworks}</div>
+                    <div class="stat-trend ${todoHomeworks > 0 ? 'trend-down' : 'trend-up'}">
+                        <i class="fas fa-arrow-${todoHomeworks > 0 ? 'up' : 'down'}"></i>
+                        <span>${todoHomeworks > 0 ? 'En attente' : 'Tout est fait!'}</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Devoirs terminés</div>
+                    <div class="stat-value">${doneHomeworks}</div>
+                    <div class="stat-trend trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>${Math.round(progressPercentage)}% de completion</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Temps total estimé</div>
+                    <div class="stat-value">${totalEstimatedTime}h</div>
+                    <div class="stat-trend ${totalEstimatedTime > 10 ? 'trend-down' : 'trend-up'}">
+                        <i class="fas fa-arrow-${totalEstimatedTime > 10 ? 'up' : 'down'}"></i>
+                        <span>${totalEstimatedTime > 10 ? 'Charge importante' : 'Charge raisonnable'}</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Devoirs en retard</div>
+                    <div class="stat-value">${overdueHomeworks}</div>
+                    <div class="stat-trend ${overdueHomeworks > 0 ? 'trend-down' : 'trend-up'}">
+                        <i class="fas fa-arrow-${overdueHomeworks > 0 ? 'up' : 'down'}"></i>
+                        <span>${overdueHomeworks > 0 ? 'Attention required' : 'Tout est à jour'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Populate subject filters
+        function populateSubjectFilters() {
+            const subjectSelects = [
+                elements.homeworkSubject,
+                elements.subjectFilter
+            ];
+
+            subjectSelects.forEach(select => {
+                // Clear existing options except the first one
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+
+                // Add subject options
+                state.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Calendar functions
+        function renderCalendar() {
+            const firstDay = new Date(state.currentYear, state.currentMonth, 1);
+            const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+
+            // Update month/year display
+            const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            elements.currentMonthYear.textContent = `${monthNames[state.currentMonth]} ${state.currentYear}`;
+
+            // Clear calendar
+            elements.calendarGrid.innerHTML = '';
+
+            // Add day headers
+            const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+            dayNames.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+                dayElement.style.fontWeight = 'bold';
+                elements.calendarGrid.appendChild(dayElement);
+            });
+
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < startingDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day';
+                elements.calendarGrid.appendChild(emptyCell);
+            }
+
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+
+                // Check if this day has homeworks
+                const dateStr = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasHomework = state.homeworks.some(h => h.dueDate === dateStr);
+
+                if (hasHomework) {
+                    dayElement.classList.add('has-homework');
+                }
+
+                elements.calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        function prevMonth() {
+            state.currentMonth--;
+            if (state.currentMonth < 0) {
+                state.currentMonth = 11;
+                state.currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            state.currentMonth++;
+            if (state.currentMonth > 11) {
+                state.currentMonth = 0;
+                state.currentYear++;
+            }
+            renderCalendar();
+        }
+
+        // Statistics functions
+        function renderStatistics() {
+            // This would normally use a charting library like Chart.js
+            // For this example, we'll just show basic information
+            console.log('Rendering statistics...');
+        }
+
+        // Export functions
+        function exportJSON() {
+            const dataStr = JSON.stringify(state.homeworks, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = 'devoirs.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Données exportées en JSON!', 'success');
+        }
+
+        function exportCSV() {
+            const headers = ['Titre', 'Matière', 'Priorité', 'Description', 'Date d\'échéance', 'Temps estimé', 'Statut'];
+            const csvContent = [
+                headers.join(','),
+                ...state.homeworks.map(h => [
+                    `"${h.title}"`,
+                    `"${h.subject}"`,
+                    `"${h.priority}"`,
+                    `"${h.description}"`,
+                    `"${h.dueDate}"`,
+                    `"${h.estimatedTime}"`,
+                    `"${h.status}"`
+                ].join(','))
+            ].join('\n');
+            
+            const dataUri = 'data:text/csv;charset=utf-8,'+ encodeURIComponent(csvContent);
+            const exportFileDefaultName = 'devoirs.csv';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Données exportées en CSV!', 'success');
+        }
+
+        function exportPDF() {
+            // In a real app, you would use a PDF generation library
+            showNotification('Fonction PDF à implémenter', 'warning');
+        }
+
+        // Chat functions
+        function renderChat() {
+            elements.chatMessages.innerHTML = '';
+            
+            state.chatMessages.forEach(msg => {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'chat-message';
+                messageElement.innerHTML = `
+                    <strong>${msg.user}:</strong> ${msg.message}
+                    <small>${formatTime(msg.time)}</small>
+                `;
+                elements.chatMessages.appendChild(messageElement);
+            });
+            
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = elements.chatInput.value.trim();
+            if (!message) return;
+            
+            const newMessage = {
+                user: 'Utilisateur', // In a real app, this would be the actual user
+                message: message,
+                time: new Date().toISOString()
+            };
+            
+            state.chatMessages.push(newMessage);
+            elements.chatInput.value = '';
+            renderChat();
+            saveData();
+        }
+
+        // AI Assistant
+        function askAI() {
+            const question = elements.aiAssistant.value.trim();
+            if (!question) return;
+            
+            // Simulate AI response
+            const responses = [
+                "Je vous suggère de commencer par faire un plan détaillé de votre devoir.",
+                "N'oubliez pas de citer vos sources correctement pour éviter le plagiat.",
+                "Pour ce type d'exercice, il est important de montrer toutes vos étapes de calcul.",
+                "Je recommande de diviser votre travail en plusieurs sessions pour une meilleure concentration.",
+                "Pensez à relire votre travail attentivement avant de le soumettre."
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            showNotification(`Assistant IA: ${randomResponse}`, 'success');
+            elements.aiAssistant.value = '';
+        }
+
+        // Auto-save
+        function setupAutoSave() {
+            const interval = parseInt(elements.autoSaveInterval.value) * 60 * 1000;
+            if (state.autoSaveInterval) {
+                clearInterval(state.autoSaveInterval);
+            }
+            
+            state.autoSaveInterval = setInterval(() => {
+                saveData();
+                console.log('Données sauvegardées automatiquement');
+            }, interval);
+        }
+
+        // Reset data
+        function resetData() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser toutes les données? Cette action est irréversible.')) {
+                localStorage.removeItem('studyflow-homeworks');
+                localStorage.removeItem('studyflow-chat');
+                state.homeworks = [];
+                state.chatMessages = [{ user: 'System', message: 'Bienvenue dans le chat collaboratif!', time: new Date().toISOString() }];
+                renderHomeworks();
+                updateStats();
+                renderChat();
+                showNotification('Données réinitialisées!', 'success');
+            }
+        }
+
+        // Utility functions
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function formatTime(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleTimeString('fr-FR', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

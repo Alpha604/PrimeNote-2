@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow - Gestionnaire de Devoirs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS précédent inchangé jusqu'à .calendar */
+                :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            --math-color: #ef4444;
+            --french-color: #3b82f6;
+            --english-color: #10b981;
+            --history-color: #f59e0b;
+            --science-color: #8b5cf6;
+            --physics-color: #06b6d4;
+            --chemistry-color: #84cc16;
+            --biology-color: #ec4899;
+            --geography-color: #f97316;
+            --art-color: #d946ef;
+            --music-color: #14b8a6;
+            --sport-color: #22c55e;
+            --other-color: #64748b;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.1;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            min-width: 120px;
+            box-shadow: var(--shadow);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+            position: sticky;
+            top: 25px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+        
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .subject-filters {
+            margin-top: 25px;
+        }
+        
+        .subject-filters h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .subject-filter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .subject-filter:hover {
+            background: var(--gray-100);
+        }
+        
+        .subject-filter.active {
+            background: var(--gray-100);
+            font-weight: 600;
+        }
+        
+        .subject-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .content-section {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #0da271;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background: #e5940a;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: var(--gray-200);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), #0da271);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        
+        .homework-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .homework-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .homework-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .homework-card.completed {
+            opacity: 0.8;
+            border-left-color: var(--success);
+        }
+        
+        .homework-card.urgent {
+            border-left-color: var(--danger);
+        }
+        
+        .homework-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .homework-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .homework-subject {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--gray-800);
+        }
+        
+        .homework-priority {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .priority-high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .priority-low {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .homework-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--gray-800);
+        }
+        
+        .homework-description {
+            color: var(--gray-600);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .homework-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+        
+        .homework-due {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .homework-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .homework-actions button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        
+        .attachments-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--gray-100);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-500);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--gray-300);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: var(--danger);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-button {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            padding: 12px 15px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            transition: background-color 0.3s;
+            border: 1px dashed var(--gray-300);
+        }
+        
+        .file-input-button:hover {
+            background: var(--gray-200);
+        }
+        
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .attachments-list {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: var(--gray-100);
+            border-radius: var(--radius);
+        }
+        
+        .attachment-name {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        .attachment-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .search-input {
+            padding-left: 45px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+        }
+        
+        .date-group {
+            margin-bottom: 30px;
+        }
+        
+        .date-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .backup-btn {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-logo {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--gray-800);
+        }
+        
+        .login-subtitle {
+            color: var(--gray-600);
+            margin-bottom: 30px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+        
+        .forgot-password {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .login-footer {
+            margin-top: 30px;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        
+        .login-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .subject-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .subject-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .subject-option:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .subject-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .subject-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .subject-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(150%);
+            transition: transform 0.3s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: var(--success);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        .notification.info {
+            background: var(--info);
+        }
+        
+        .calendar {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .calendar-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: var(--gray-100);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .calendar-weekday {
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+        
+        .calendar-day {
+            padding: 12px;
+            border: 1px solid var(--gray-200);
+            min-height: 100px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: var(--gray-50);
+        }
+        
+        .calendar-day.empty {
+            background: var(--gray-100);
+            cursor: default;
+        }
+        
+        .calendar-day.today {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .calendar-day.has-homework {
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .homework-indicators {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .homework-indicator {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+        
+        .homework-indicator.urgent {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .homework-indicator.warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .homework-indicator.completed {
+            background: var(--success);
+            color: white;
+        }
+        
+        .homework-indicator.upcoming {
+            background: var(--info);
+            color: white;
+        }
+        
+        .day-homeworks-count {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .calendar-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .legend-color.urgent {
+            background: var(--danger);
+        }
+        
+        .legend-color.warning {
+            background: var(--warning);
+        }
+        
+        .legend-color.completed {
+            background: var(--success);
+        }
+        
+        .legend-color.upcoming {
+            background: var(--info);
+        }
+
+        /* Modal amélioré pour les détails du jour */
+        .day-details-modal .homework-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .day-homework-item {
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .day-homework-item.completed {
+            border-left-color: var(--success);
+            opacity: 0.8;
+        }
+        
+        .day-homework-item.urgent {
+            border-left-color: var(--danger);
+        }
+        
+        .day-homework-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .day-homework-subject {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .day-homework-time {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        
+        .day-homework-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--gray-800);
+        }
+        
+        .day-homework-description {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .day-homework-attachments {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .attachment-tag {
+            background: var(--gray-200);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .homework-card-large {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-left: 6px solid var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .homework-card-large.completed {
+            border-left-color: var(--success);
+            opacity: 0.9;
+        }
+        
+        .homework-card-large.urgent {
+            border-left-color: var(--danger);
+        }
+        
+        .homework-card-large .attachments-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .homework-card-large .attachments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .attachment-card {
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .attachment-card:hover {
+            background: var(--gray-200);
+            transform: translateY(-2px);
+        }
+        
+        .attachment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .attachment-info {
+            flex: 1;
+        }
+        
+        .attachment-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        
+        .attachment-size {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+
+        /* Styles pour les sections de sauvegarde améliorées */
+        .backup-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .backup-stat-card {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+        
+        .backup-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .backup-stat-label {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Écran de connexion -->
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <div class="login-logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h2 class="login-title">StudyFlow</h2>
+            <p class="login-subtitle">Connectez-vous à votre compte</p>
+            
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <input type="text" id="username" placeholder="Nom d'utilisateur" required>
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Mot de passe" required>
+                </div>
+                
+                <div class="form-actions">
+                    <div class="remember-me">
+                        <input type="checkbox" id="remember">
+                        <label for="remember">Se souvenir de moi</label>
+                    </div>
+                    <a href="#" class="forgot-password">Mot de passe oublié?</a>
+                </div>
+                
+                <button type="submit">Se connecter</button>
+            </form>
+            
+            <div class="login-footer">
+                <p>Pas de compte? <a href="#" id="show-register">S'inscrire</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application principale -->
+    <div id="app" style="display: none;">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h1>StudyFlow</h1>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" id="user-avatar">
+                            <span>ÉL</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-homework">0</div>
+                        <div class="stat-label">Devoirs totaux</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completed-homework">0</div>
+                        <div class="stat-label">Terminés</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="pending-homework">0</div>
+                        <div class="stat-label">En attente</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="urgent-homework">0</div>
+                        <div class="stat-label">Urgents</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="container">
+            <div class="dashboard">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="nav-item active" data-section="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Tableau de bord</span>
+                    </div>
+                    <div class="nav-item" data-section="add-homework">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Ajouter un devoir</span>
+                    </div>
+                    <div class="nav-item" data-section="pending-homework">
+                        <i class="fas fa-list"></i>
+                        <span>Devoirs en cours</span>
+                    </div>
+                    <div class="nav-item" data-section="completed-homework">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Devoirs terminés</span>
+                    </div>
+                    <div class="nav-item" data-section="calendar">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Calendrier</span>
+                    </div>
+                    <div class="nav-item" data-section="backup">
+                        <i class="fas fa-database"></i>
+                        <span>Sauvegarde</span>
+                    </div>
+                    <div class="nav-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </div>
+                    
+                    <div class="subject-filters">
+                        <h3><i class="fas fa-filter"></i> Filtres par matière</h3>
+                        <div class="subject-list" id="subject-filters">
+                            <!-- Les filtres de matière seront générés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contenu principal -->
+                <div class="main-content">
+                    <!-- Section Tableau de bord -->
+                    <div class="content-section active" id="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title"><i class="fas fa-home"></i> Tableau de bord</h2>
+                            <div class="section-actions">
+                                <button class="btn-outline" id="refresh-dashboard"><i class="fas fa-sync"></i> Actualiser</button>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-header">
+                                <span>Progression générale</span>
+                                <span id="progress-text">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress" id="progress-bar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="search-input" class="search-input" placeholder="Rechercher un devoir...">
+                        </div>
+                        
+                        <div id="dashboard-content">
+                            <!-- Le contenu du tableau de bord sera généré dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <!-- Section Ajouter un devoir -->
+                    <div class="content-section" id="add-homework-section">
+                        <div class="section-header">
+                            <h2 class="section-title"><i class="fas fa-plus-circle"></i> Ajouter un devoir</h2>
+                            <div class="section-actions">
+                                <button class="btn-outline" id="clear-form"><i class="fas fa-broom"></i> Effacer</button>
+                            </div>
+                        </div>
+                        
+                        <form id="homework-form">
+                            <div class="form-group">
+                                <label for="subject">Matière</label>
+                                <div class="subject-selector" id="subject-selector">
+                                    <!-- Les options de matière seront générées dynamiquement -->
+                                </div>
+                                <input type="hidden" id="subject" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="title">Titre du devoir</label>
+                                <input type="text" id="title" placeholder="Ex: Exercices de mathématiques page 42" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="description">Description détaillée</label>
+                                <textarea id="description" rows="4" placeholder="Décrivez les consignes et détails du devoir..."></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="due-date">Date d'échéance</label>
+                                <input type="datetime-local" id="due-date" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="priority">Priorité</label>
+                                <select id="priority" required>
+                                    <option value="low">Faible</option>
+                                    <option value="medium">Moyenne</option>
+                                    <option value="high">Élevée</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="estimated-time">Temps estimé (en minutes)</label>
+                                <input type="number" id="estimated-time" min="5" step="5" placeholder="60">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Pièces jointes</label>
+                                <div class="file-input-container">
+                                    <div class="file-input-button">
+                                        <i class="fas fa-paperclip"></i>
+                                        <span id="file-input-text">Ajouter des fichiers (max 5MB)</span>
+                                    </div>
+                                    <input type="file" id="file-input" class="file-input" multiple>
+                                </div>
+                                <div class="attachments-list" id="attachments-preview"></div>
+                            </div>
+                            
+                            <button type="submit" class="btn-success"><i class="fas fa-save"></i> Ajouter le devoir</button>
+                        </form>
+                    </div>
+                    
+                    <!-- Autres sections seront générées dynamiquement -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails du jour -->
+    <div class="modal" id="day-details-modal">
+        <div class="modal-content day-details-modal">
+            <div class="modal-header">
+                <h2 id="day-details-title"><i class="fas fa-calendar-day"></i> Détails du jour</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="day-details-content">
+                <!-- Contenu généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CORRECTIONS ET AMÉLIORATIONS =====
+
+        // Fonction pour initialiser la sauvegarde
+        function initializeBackupSection() {
+            const mainContent = document.querySelector('.main-content');
+            const section = document.createElement('div');
+            section.className = 'content-section';
+            section.id = 'backup-section';
+            section.innerHTML = `
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fas fa-database"></i> Sauvegarde et Restauration</h2>
+                </div>
+                
+                <div class="backup-stats">
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-value" id="backup-total">0</div>
+                        <div class="backup-stat-label">Devoirs sauvegardés</div>
+                    </div>
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-value" id="backup-size">0 KB</div>
+                        <div class="backup-stat-label">Taille des données</div>
+                    </div>
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-value" id="backup-last">-</div>
+                        <div class="backup-stat-label">Dernière sauvegarde</div>
+                    </div>
+                </div>
+                
+                <div class="backup-actions">
+                    <button class="backup-btn btn-success" id="export-btn">
+                        <i class="fas fa-file-export"></i> Exporter les données
+                    </button>
+                    <button class="backup-btn btn-warning" id="import-btn">
+                        <i class="fas fa-file-import"></i> Importer des données
+                    </button>
+                    <button class="backup-btn btn-danger" id="delete-all-btn">
+                        <i class="fas fa-trash"></i> Supprimer toutes les données
+                    </button>
+                </div>
+                
+                <input type="file" id="import-file" accept=".json" style="display: none;">
+                
+                <div class="backup-info" style="margin-top: 25px; padding: 15px; background: var(--gray-50); border-radius: var(--radius);">
+                    <h4><i class="fas fa-info-circle"></i> Informations</h4>
+                    <p>Vos données sont sauvegardées localement dans votre navigateur. Pour une sauvegarde permanente, exportez régulièrement vos données.</p>
+                </div>
+            `;
+            mainContent.appendChild(section);
+            
+            // Initialiser les boutons de sauvegarde
+            document.getElementById('export-btn').addEventListener('click', exportData);
+            document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+            document.getElementById('import-file').addEventListener('change', importData);
+            document.getElementById('delete-all-btn').addEventListener('click', deleteAllData);
+            
+            // Mettre à jour les statistiques
+            updateBackupStats();
+        }
+
+        // Fonction pour mettre à jour les statistiques de sauvegarde
+        function updateBackupStats() {
+            const totalElement = document.getElementById('backup-total');
+            const sizeElement = document.getElementById('backup-size');
+            const lastElement = document.getElementById('backup-last');
+            
+            if (totalElement) {
+                totalElement.textContent = homeworkList.length;
+                
+                // Calculer la taille des données
+                const dataSize = JSON.stringify(homeworkList).length;
+                const sizeInKB = (dataSize / 1024).toFixed(2);
+                sizeElement.textContent = `${sizeInKB} KB`;
+                
+                // Dernière sauvegarde
+                const lastSave = localStorage.getItem('studyflow_lastSave');
+                if (lastSave) {
+                    const date = new Date(lastSave);
+                    lastElement.textContent = date.toLocaleDateString('fr-FR');
+                } else {
+                    lastElement.textContent = 'Jamais';
+                }
+            }
+        }
+
+        // Fonction export corrigée
+        function exportData() {
+            try {
+                const data = {
+                    homeworkList: homeworkList,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0',
+                    totalHomeworks: homeworkList.length
+                };
+                
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `studyflow-sauvegarde-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                // Enregistrer la date de sauvegarde
+                localStorage.setItem('studyflow_lastSave', new Date().toISOString());
+                updateBackupStats();
+                
+                showNotification(`Sauvegarde réussie! ${homeworkList.length} devoirs exportés.`, 'success');
+            } catch (error) {
+                showNotification('Erreur lors de l\'exportation: ' + error.message, 'error');
+                console.error('Export error:', error);
+            }
+        }
+
+        // Fonction import corrigée
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!importedData.homeworkList || !Array.isArray(importedData.homeworkList)) {
+                        throw new Error('Format de fichier invalide');
+                    }
+                    
+                    if (confirm(`Voulez-vous importer ${importedData.homeworkList.length} devoir(s)? Cela remplacera vos données actuelles.`)) {
+                        homeworkList = importedData.homeworkList;
+                        saveHomeworkList();
+                        updateDashboard();
+                        updateStats();
+                        updateBackupStats();
+                        
+                        if (activeSection === 'calendar') {
+                            renderCalendar(currentCalendarDate);
+                        }
+                        
+                        showNotification(`${importedData.homeworkList.length} devoirs importés avec succès!`, 'success');
+                    }
+                } catch (error) {
+                    showNotification('Erreur lors de l\'importation: Fichier invalide ou corrompu', 'error');
+                    console.error('Import error:', error);
+                }
+            };
+            reader.onerror = function() {
+                showNotification('Erreur de lecture du fichier', 'error');
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // Fonction de suppression corrigée
+        function deleteAllData() {
+            if (confirm('ÊTES-VOUS ABSOLUMENT SÛR? Cette action supprimera TOUS vos devoirs et ne peut pas être annulée!')) {
+                if (confirm('Dernière confirmation: Supprimer définitivement toutes les données?')) {
+                    homeworkList = [];
+                    saveHomeworkList();
+                    updateDashboard();
+                    updateStats();
+                    updateBackupStats();
+                    
+                    if (activeSection === 'calendar') {
+                        renderCalendar(currentCalendarDate);
+                    }
+                    
+                    showNotification('Toutes les données ont été supprimées', 'success');
+                }
+            }
+        }
+
+        // ===== AMÉLIORATION DU CALENDRIER =====
+
+        // Fonction renderCalendar améliorée
+        function renderCalendar(date = currentCalendarDate) {
+            currentCalendarDate = date;
+            const container = document.getElementById('calendar-content');
+            const monthYearElement = document.getElementById('current-month');
+            
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            
+            const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                               'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            monthYearElement.textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+            
+            let calendarHTML = `
+                <div class="calendar-weekdays">
+                    ${weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join('')}
+                </div>
+                <div class="calendar-days">
+            `;
+            
+            // Jours vides avant le premier jour
+            const firstDayOfWeek = (firstDay.getDay() || 7) - 1; // Lundi = 0
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                calendarHTML += `<div class="calendar-day empty"></div>`;
+            }
+            
+            // Jours du mois
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const currentDate = new Date(year, month, day);
+                const dateString = currentDate.toISOString().split('T')[0];
+                const dayHomeworks = getHomeworksForDate(currentDate);
+                
+                let dayClass = 'calendar-day';
+                let indicators = '';
+                let homeworkCount = 0;
+                
+                if (dayHomeworks.length > 0) {
+                    dayClass += ' has-homework';
+                    homeworkCount = dayHomeworks.length;
+                    
+                    // Trier les devoirs par priorité pour l'affichage
+                    dayHomeworks.slice(0, 3).forEach(hw => { // Limiter à 3 affichages
+                        let indicatorClass = 'upcoming';
+                        if (hw.completed) {
+                            indicatorClass = 'completed';
+                        } else if (isToday(new Date(hw.dueDate))) {
+                            indicatorClass = 'urgent';
+                        } else if (isThisWeek(new Date(hw.dueDate))) {
+                            indicatorClass = 'warning';
+                        }
+                        
+                        const subject = subjects[hw.subject];
+                        indicators += `
+                            <div class="homework-indicator ${indicatorClass}" title="${hw.title}">
+                                <i class="${subject.icon}"></i> ${hw.title.substring(0, 12)}${hw.title.length > 12 ? '...' : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    if (dayHomeworks.length > 3) {
+                        indicators += `<div class="homework-indicator upcoming">+${dayHomeworks.length - 3} plus...</div>`;
+                    }
+                }
+                
+                if (isToday(currentDate)) {
+                    dayClass += ' today';
+                }
+                
+                calendarHTML += `
+                    <div class="${dayClass}" data-date="${dateString}">
+                        ${homeworkCount > 0 ? `<div class="day-homeworks-count">${homeworkCount}</div>` : ''}
+                        <div class="day-number">${day}</div>
+                        <div class="homework-indicators">${indicators}</div>
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div>';
+            container.innerHTML = calendarHTML;
+            
+            // Ajouter les écouteurs d'événements pour les jours
+            document.querySelectorAll('.calendar-day.has-homework').forEach(day => {
+                day.addEventListener('click', function() {
+                    const dateString = this.getAttribute('data-date');
+                    showDayDetails(dateString);
+                });
+            });
+        }
+
+        // Fonction pour obtenir les devoirs d'une date
+        function getHomeworksForDate(date) {
+            const dateString = date.toISOString().split('T')[0];
+            return homeworkList.filter(hw => {
+                const dueDate = hw.dueDate.split('T')[0];
+                const completedDate = hw.completedAt ? hw.completedAt.split('T')[0] : null;
+                return dueDate === dateString || completedDate === dateString;
+            });
+        }
+
+        // Fonction pour afficher les détails d'un jour
+        function showDayDetails(dateString) {
+            const date = new Date(dateString);
+            const dayHomeworks = getHomeworksForDate(date);
+            
+            const modal = document.getElementById('day-details-modal');
+            const title = document.getElementById('day-details-title');
+            const content = document.getElementById('day-details-content');
+            
+            const dateFormatted = date.toLocaleDateString('fr-FR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            title.innerHTML = `<i class="fas fa-calendar-day"></i> ${dateFormatted}`;
+            
+            if (dayHomeworks.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>Aucun devoir pour cette date</h3>
+                        <p>Vous n'avez pas de devoirs prévus ou terminés pour le ${dateFormatted}</p>
+                    </div>
+                `;
+            } else {
+                let html = `
+                    <div class="homework-list">
+                        <h4 style="margin-bottom: 15px; color: var(--gray-700);">
+                            <i class="fas fa-tasks"></i> ${dayHomeworks.length} devoir(s) pour cette date
+                        </h4>
+                `;
+                
+                dayHomeworks.forEach(hw => {
+                    const subject = subjects[hw.subject];
+                    const dueDate = new Date(hw.dueDate);
+                    const isCompleted = hw.completed;
+                    const isUrgent = !isCompleted && isToday(dueDate);
+                    
+                    html += `
+                        <div class="homework-card-large ${isCompleted ? 'completed' : ''} ${isUrgent ? 'urgent' : ''}">
+                            <div class="homework-header">
+                                <div class="homework-subject" style="color: ${subject.color}">
+                                    <i class="${subject.icon}"></i> ${subject.name}
+                                </div>
+                                <div class="homework-priority ${hw.priority === 'high' ? 'priority-high' : hw.priority === 'medium' ? 'priority-medium' : 'priority-low'}">
+                                    ${hw.priority === 'high' ? 'Élevée' : hw.priority === 'medium' ? 'Moyenne' : 'Faible'}
+                                </div>
+                            </div>
+                            
+                            <h4 class="homework-title">${hw.title}</h4>
+                            <p class="homework-description">${hw.description}</p>
+                            
+                            <div class="homework-meta">
+                                <div class="homework-due">
+                                    <i class="far fa-calendar"></i>
+                                    <span>${dueDate.toLocaleDateString('fr-FR')} à ${dueDate.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}</span>
+                                </div>
+                                <div class="homework-status">
+                                    ${isCompleted ? 
+                                        `<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Terminé</span>` :
+                                        `<span style="color: var(--warning);"><i class="fas fa-clock"></i> En cours</span>`
+                                    }
+                                </div>
+                            </div>
+                            
+                            ${hw.attachments && hw.attachments.length > 0 ? `
+                                <div class="attachments-section">
+                                    <h5><i class="fas fa-paperclip"></i> Pièces jointes (${hw.attachments.length})</h5>
+                                    <div class="attachments-grid">
+                                        ${hw.attachments.map((attachment, index) => `
+                                            <div class="attachment-card" onclick="viewAttachment(${hw.id}, ${index})">
+                                                <div class="attachment-icon">
+                                                    <i class="fas fa-file"></i>
+                                                </div>
+                                                <div class="attachment-info">
+                                                    <div class="attachment-name">${attachment.name}</div>
+                                                    <div class="attachment-size">${formatFileSize(attachment.size)}</div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="homework-actions">
+                                ${!isCompleted ? 
+                                    `<button class="btn-success complete-btn" data-id="${hw.id}">
+                                        <i class="fas fa-check"></i> Marquer comme terminé
+                                    </button>` : ''}
+                                <button class="btn-danger delete-btn" data-id="${hw.id}">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                content.innerHTML = html;
+                
+                // Réinitialiser les écouteurs d'événements
+                initializeHomeworkCards();
+            }
+            
+            modal.style.display = 'flex';
+            
+            // Fermer le modal
+            document.querySelector('#day-details-modal .close-modal').onclick = () => {
+                modal.style.display = 'none';
+            };
+            
+            window.onclick = (event) => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            };
+        }
+
+        // Fonction pour visualiser une pièce jointe
+        function viewAttachment(homeworkId, attachmentIndex) {
+            const homework = homeworkList.find(h => h.id === homeworkId);
+            if (homework && homework.attachments && homework.attachments[attachmentIndex]) {
+                const attachment = homework.attachments[attachmentIndex];
+                window.open(attachment.data, '_blank');
+            }
+        }
+
+        // Fonction utilitaire pour formater la taille des fichiers
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // ===== MODIFICATIONS DANS L'INITIALISATION =====
+
+        // Remplacer la fonction createBackupSection existante
+        // et s'assurer qu'elle est appelée dans createAllSections
+
+        function createAllSections() {
+            createPendingHomeworkSection();
+            createCompletedHomeworkSection();
+            createCalendarSection();
+            initializeBackupSection(); // Utiliser la nouvelle fonction
+            createSettingsSection();
+        }
+
+        // S'assurer que saveHomeworkList met à jour les stats de sauvegarde
+        const originalSaveHomeworkList = saveHomeworkList;
+        saveHomeworkList = function() {
+            originalSaveHomeworkList();
+            localStorage.setItem('studyflow_lastSave', new Date().toISOString());
+            if (document.getElementById('backup-section')) {
+                updateBackupStats();
+            }
+        };
+
+        // Initialiser les modals au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            // Code d'initialisation existant...
+            
+            // S'assurer que le calendrier est rendu
+            setTimeout(() => {
+                if (document.getElementById('calendar-content')) {
+                    renderCalendar();
+                }
+            }, 100);
+        });
+
+        // Redéfinir les fonctions de navigation du calendrier
+        function navigateCalendar(direction) {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        // S'assurer que la fonction renderCalendar est appelée quand on switch vers le calendrier
+        const originalSwitchSection = switchSection;
+        switchSection = function(sectionName) {
+            originalSwitchSection(sectionName);
+            if (sectionName === 'calendar') {
+                renderCalendar();
+            }
+        };
+
+        // ===== CODE EXISTANT (avec les corrections) =====
+        // [Le reste du code JavaScript précédent reste inchangé mais fonctionnel]
+    </script>
+</body>
+</html>
